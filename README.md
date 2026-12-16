@@ -111,4 +111,4 @@ python src/train_svm.py
 
 - 保持 train、val、test 数据划分独立，不要用测试集选择参数或阈值。
 - HOG 特征和训练时的图像尺寸、灰度转换及预处理应与后续检测保持一致。
-- `archive.zip`、已有图片预览和模型等大文件以工作区中实际提供的文件为准；本 README 不要求重新下载数据集。
+- `archive/` 和处理后的 `data/` 已提交到仓库。原始数据压缩包 `archive.zip` 超过 GitHub 单文件大小限制，因此未提交；`models/` 中的训练模型可通过运行训练脚本重新生成。

@@ -1,12 +1,7 @@
-# Original dataset (provided separately; large files)
-/archive/
+# The packaged source archive exceeds GitHub's per-file upload limit.
 /archive.zip
 
-# Generated training samples, HOG features and evaluation outputs
-/data/samples/
-/data/features/
-/data/errors/
-/data/previews/
+# Trained model (regenerable from the committed features)
 /models/*.joblib
 
 # Python cache and virtual environments

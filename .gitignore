@@ -10,13 +10,6 @@ __pycache__/
 .venv/
 venv/
 
-# Generated detection / evaluation artifacts
-/output/
-
-# Derived features (regenerate with python src/make_flip_features.py)
-/data/features/*_flipped.npz
-/data/features/*hard_negative*.npz
-
 # Local editor configuration
 .vscode/
 

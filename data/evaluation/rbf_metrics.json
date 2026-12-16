@@ -1,0 +1,61 @@
+{
+  "model": "HOG + RBF-SVM",
+  "selected_parameters": {
+    "C": 3.0,
+    "gamma": 0.05587287247180939,
+    "gamma_multiplier": 2.0,
+    "threshold": -0.1946437579138085
+  },
+  "training_data": {
+    "original_samples": 4072,
+    "effective_samples": 8144,
+    "n_support_vectors": 6111,
+    "augmentation": "horizontal_flip",
+    "feature_dimension": 3780,
+    "kernel": "rbf"
+  },
+  "validation": {
+    "precision": 0.7403846153846154,
+    "recall": 0.7661691542288557,
+    "f1": 0.7530562347188264,
+    "average_precision": 0.797025360023974,
+    "threshold": -0.1946437579138085,
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "tn": 452,
+      "fp": 54,
+      "fn": 47,
+      "tp": 154
+    },
+    "false_positive_rate_by_group": {
+      "person-like": 0.25203252032520324,
+      "background": 0.06005221932114883
+    }
+  },
+  "test": {
+    "precision": 0.6891495601173021,
+    "recall": 0.7436708860759493,
+    "f1": 0.715372907153729,
+    "average_precision": 0.7269563132328423,
+    "threshold": -0.1946437579138085,
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "tn": 744,
+      "fp": 106,
+      "fn": 81,
+      "tp": 235
+    },
+    "false_positive_rate_by_group": {
+      "person-like": 0.3235294117647059,
+      "background": 0.04738562091503268
+    }
+  },
+  "search": [],
+  "note": "超参数按验证集 F1 选择，测试集只用于最终报告；翻转增强只用于训练，验证/测试集保持原图。"
+}

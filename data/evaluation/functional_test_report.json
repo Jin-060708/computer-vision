@@ -1,0 +1,293 @@
+{
+  "generated_at": "2026-12-16T21:05:33+08:00",
+  "environment": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "opencv": "4.13.0",
+    "numpy": "2.4.6",
+    "project_root": "E:\\computer-vision-main"
+  },
+  "models": {
+    "deployed_detector": "E:\\computer-vision-main\\models\\pedestrian_svm_linear_flip.joblib",
+    "best_window_classifier": "E:\\computer-vision-main\\models\\pedestrian_svm_rbf.joblib"
+  },
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "name": "模型文件与格式检查",
+      "status": "PASS",
+      "elapsed_seconds": 2.824,
+      "details": {
+        "baseline": {
+          "path": "E:\\computer-vision-main\\models\\pedestrian_svm_baseline.joblib",
+          "kind": "linear",
+          "size_mb": 0.03,
+          "threshold": -0.012402210019903381
+        },
+        "optimized": {
+          "path": "E:\\computer-vision-main\\models\\pedestrian_svm_optimized.joblib",
+          "kind": "linear",
+          "size_mb": 0.03,
+          "threshold": -0.07873491639876999
+        },
+        "linear_flip": {
+          "path": "E:\\computer-vision-main\\models\\pedestrian_svm_linear_flip.joblib",
+          "kind": "linear",
+          "size_mb": 0.03,
+          "threshold": -0.029679204671499426
+        },
+        "rbf": {
+          "path": "E:\\computer-vision-main\\models\\pedestrian_svm_rbf.joblib",
+          "kind": "rbf",
+          "size_mb": 85.01,
+          "threshold": -0.1946437579138085
+        },
+        "linear_detector_dimension": 3780,
+        "rbf_detector_rejected": "OpenCV HOGDescriptor 检测需要线性 SVM；RBF 核模型不能转换为 HOG 检测器，请使用 --model 指定线性模型，或使用 predict_image.py 做单窗口分类。"
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T02",
+      "name": "指标与匹配单元测试",
+      "status": "PASS",
+      "elapsed_seconds": 0.0,
+      "details": {
+        "iou": 0.3333333333333333,
+        "tp": 2,
+        "metrics": {
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "mean_iou": 1.0,
+          "iou_threshold": 0.5,
+          "box_counts": {
+            "predicted": 3,
+            "ground_truth": 2,
+            "true_positive": 2,
+            "false_positive": 1,
+            "false_negative": 0
+          }
+        },
+        "nms_kept": [
+          {
+            "box": [
+              1,
+              1,
+              10,
+              10
+            ],
+            "score": 0.9
+          }
+        ]
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T03",
+      "name": "HOG 特征与 OpenCV 检测分数一致性",
+      "status": "PASS",
+      "elapsed_seconds": 0.075,
+      "details": {
+        "samples_checked": 6,
+        "max_feature_diff": 0.0,
+        "max_score_diff": 1.39952224254003e-07,
+        "max_detect_diff": 2.6551873588687158e-08
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T04",
+      "name": "RBF 模型单窗口预测（正样本）",
+      "status": "PASS",
+      "elapsed_seconds": 0.695,
+      "details": {
+        "sample": "data\\samples\\test\\positive\\image (114)_person_8.jpg",
+        "expected": "person",
+        "rbf_score": 1.00322569167091,
+        "threshold": -0.1946437579138085,
+        "command_seconds": 0.6936043999994581
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T05",
+      "name": "RBF 模型单窗口预测（负样本）",
+      "status": "PASS",
+      "elapsed_seconds": 0.772,
+      "details": {
+        "sample": "data\\samples\\test\\negative\\image (21)_background_1.jpg",
+        "expected": "non-person",
+        "rbf_score": -2.2391432375272955,
+        "threshold": -0.1946437579138085,
+        "command_seconds": 0.7709202999976696
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T06",
+      "name": "图片检测 CLI 与结果图片生成",
+      "status": "PASS",
+      "elapsed_seconds": 0.034,
+      "details": {
+        "image": "E:\\computer-vision-main\\archive\\Test\\JPEGImages\\image (13).jpg",
+        "box_count": 2,
+        "threshold": -0.029679204671499426,
+        "model": "models\\pedestrian_svm_linear_flip.joblib",
+        "command_seconds": 0.03411190000042552
+      },
+      "error": null,
+      "artifacts": [
+        "E:\\computer-vision-main\\output\\functional_tests\\image_detection.jpg"
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "阈值覆盖参数",
+      "status": "PASS",
+      "elapsed_seconds": 0.024,
+      "details": {
+        "box_count_at_threshold_1.0": 2,
+        "threshold": 1.0
+      },
+      "error": null,
+      "artifacts": [
+        "E:\\computer-vision-main\\output\\functional_tests\\image_detection_high_threshold.jpg"
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "空白图片与非法输入处理",
+      "status": "PASS",
+      "elapsed_seconds": 0.026,
+      "details": {
+        "blank_box_count": 0,
+        "invalid_input_rejected": true
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T09",
+      "name": "无行人图片处理（观察项）",
+      "status": "PASS",
+      "elapsed_seconds": 0.108,
+      "details": {
+        "image": "E:\\computer-vision-main\\archive\\Test\\JPEGImages\\image (126).jpg",
+        "predicted_boxes": 5,
+        "note": "无行人标注图片仅验证流程可运行；预测框数量受检测精度限制。"
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T10",
+      "name": "视频检测 CLI 与输出视频",
+      "status": "PASS",
+      "elapsed_seconds": 0.254,
+      "details": {
+        "input_frames": 3,
+        "output_frames": 3,
+        "total_boxes": 21,
+        "processing_fps": 15.263299548882577,
+        "command_seconds": 0.20877110000219545
+      },
+      "error": null,
+      "artifacts": [
+        "E:\\computer-vision-main\\output\\functional_tests\\functional_test_input.avi",
+        "E:\\computer-vision-main\\output\\functional_tests\\functional_test_output.avi"
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "评估模式与指标 JSON",
+      "status": "PASS",
+      "elapsed_seconds": 0.283,
+      "details": {
+        "images_evaluated": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "mean_iou": 0.0,
+        "box_counts": {
+          "predicted": 13,
+          "ground_truth": 4,
+          "true_positive": 0,
+          "false_positive": 13,
+          "false_negative": 4
+        },
+        "command_seconds": 0.28210369999942486
+      },
+      "error": null,
+      "artifacts": [
+        "E:\\computer-vision-main\\output\\functional_tests\\evaluation\\test_metrics.json"
+      ]
+    },
+    {
+      "id": "T12",
+      "name": "异常输入与错误提示",
+      "status": "PASS",
+      "elapsed_seconds": 0.707,
+      "details": {
+        "missing_image": {
+          "return_code": 2
+        },
+        "corrupt_image": {
+          "return_code": 2
+        },
+        "missing_model": {
+          "return_code": 2
+        },
+        "rbf_as_detector": {
+          "return_code": 2
+        }
+      },
+      "error": null,
+      "artifacts": []
+    },
+    {
+      "id": "T13",
+      "name": "中文输出路径",
+      "status": "PASS",
+      "elapsed_seconds": 0.028,
+      "details": {
+        "output": "E:\\computer-vision-main\\output\\functional_tests\\中文路径\\检测结果.jpg",
+        "size_bytes": 110617
+      },
+      "error": null,
+      "artifacts": [
+        "E:\\computer-vision-main\\output\\functional_tests\\中文路径\\检测结果.jpg"
+      ]
+    },
+    {
+      "id": "T14",
+      "name": "单图检测耗时",
+      "status": "PASS",
+      "elapsed_seconds": 0.326,
+      "details": {
+        "images": 5,
+        "average_seconds": 0.062378760000137846,
+        "average_fps": 16.031097764652426,
+        "per_image_seconds": [
+          0.13247879999835277,
+          0.02864449999833596,
+          0.011193400001502596,
+          0.12342560000251979,
+          0.016151499999978114
+        ]
+      },
+      "error": null,
+      "artifacts": []
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Original dataset (provided separately; large files)
+/archive/
+/archive.zip
+
+# Generated training samples, HOG features and evaluation outputs
+/data/samples/
+/data/features/
+/data/errors/
+/data/previews/
+/models/*.joblib
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local editor configuration
+.vscode/
+
+# Workspace runtime hooks, not project source
+.github/

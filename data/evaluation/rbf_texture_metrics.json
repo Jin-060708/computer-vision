@@ -1,0 +1,62 @@
+{
+  "model": "HOG + LBP texture + RBF-SVM",
+  "selected_parameters": {
+    "C": 1.0,
+    "gamma": 0.03781237080693245,
+    "gamma_multiplier": 2.0,
+    "threshold": -0.12301752987356818
+  },
+  "training_data": {
+    "original_samples": 4072,
+    "effective_samples": 4072,
+    "n_support_vectors": 3109,
+    "augmentation": null,
+    "feature_dimension": 5668,
+    "hog_dimension": 3780,
+    "texture_dimension": 1888,
+    "texture": "8-neighbor radius-1 uniform LBP, 59 bins per 16x16 block, 4x8 grid, sqrt-normalized"
+  },
+  "validation": {
+    "precision": 0.6818181818181818,
+    "recall": 0.8208955223880597,
+    "f1": 0.744920993227991,
+    "average_precision": 0.7724370642590211,
+    "threshold": -0.12301752987356818,
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "tn": 429,
+      "fp": 77,
+      "fn": 36,
+      "tp": 165
+    },
+    "false_positive_rate_by_group": {
+      "person-like": 0.34146341463414637,
+      "background": 0.09138381201044386
+    }
+  },
+  "test": {
+    "precision": 0.6530054644808743,
+    "recall": 0.7563291139240507,
+    "f1": 0.7008797653958945,
+    "average_precision": 0.7323785986437928,
+    "threshold": -0.12301752987356818,
+    "confusion_matrix": {
+      "labels": [
+        "negative",
+        "positive"
+      ],
+      "tn": 723,
+      "fp": 127,
+      "fn": 77,
+      "tp": 239
+    },
+    "false_positive_rate_by_group": {
+      "person-like": 0.3445378151260504,
+      "background": 0.07352941176470588
+    }
+  },
+  "note": "阈值按验证集 F1 最大化选择；测试集只用于最终报告。gamma = gamma_multiplier / (特征维数 × 训练特征方差)。"
+}

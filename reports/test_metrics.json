@@ -1,0 +1,18 @@
+{
+  "split": "test",
+  "images": 235,
+  "ground_truth": 595,
+  "detections": 18622,
+  "tp": 366,
+  "fp": 8945,
+  "fn": 229,
+  "precision": 0.03930834496831705,
+  "recall": 0.6151260504201681,
+  "f1": 0.0738946093276802,
+  "ap50": 0.0645474390667649,
+  "iou_threshold": 0.5,
+  "threshold": 0.0,
+  "scale": 1.25,
+  "max_dimension": 800,
+  "mean_inference_ms": 24.77929148955538
+}

@@ -1,114 +1,93 @@
-# 行人检测课程设计
+# HOG + SVM 行人检测系统
 
-本项目使用 HOG（方向梯度直方图）提取图像特征，并使用线性 SVM 区分行人与非行人。数据预处理会从 VOC 格式标注中裁出行人正样本，并采集普通背景和 `person-like` 两类负样本。两类负样本训练时使用相同的非行人标签；训练后会分别统计它们的误检率。
+这是一个使用传统计算机视觉和机器学习实现的行人检测项目：先提取 HOG（方向梯度直方图）特征，再训练线性 SVM 分类器，最后在图像金字塔上滑动窗口，合并重复的检测框。整个流程不使用深度学习模型或 GPU。
+
+项目自带 `archive/Train`、`archive/Val` 和 `archive/Test` 数据及 VOC XML 行人框。`person` 与 `person-like` 标注都作为正样本；训练只使用 Train，评估默认使用 Val，Test 留作最终效果检查。
+
+仓库原有的 `src/` 样本分类流程、`data/` 特征和样本继续保留，使用方法见 [原有基线训练流程](docs/baseline-workflow.md)。该流程将 `person-like` 作为负样本，与本页滑动窗口检测器的默认标签策略不同；两套模型需分别训练和使用。下文区域候选检测器只将 `person` 作为正样本。
+
+## 安装与运行
+
+在项目根目录的 PowerShell 中运行：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+
+# 检查数据集路径和行人框数量
+python -m pedestrian_detector dataset-info
+
+# 使用整个训练集训练，模型保存至 models/pedestrian_hog_svm.joblib
+python -m pedestrian_detector train
+
+# 在验证集上报告 AP@0.5、精确率、召回率和 F1
+python -m pedestrian_detector evaluate
+```
+
+完整训练会逐张提取 HOG 特征，并默认进行一轮困难负样本挖掘；预计比小规模测试运行更久。临时试跑可以限制训练图片数并关掉挖掘：
+
+```powershell
+python -m pedestrian_detector train --max-train-images 24 --hard-negative-rounds 0 --output models/smoke_test.joblib
+```
+
+默认使用完整数据，也可以指定其他数据目录和模型位置：
+
+```powershell
+python -m pedestrian_detector train --dataset archive --output models/pedestrian_hog_svm.joblib
+python -m pedestrian_detector evaluate --model models/pedestrian_hog_svm.joblib --split test
+```
+
+## 检测图片、视频与摄像头
+
+图片检测会保存带框的结果图；视频和摄像头检测会保存可播放的标注视频。加上 `--show` 可在窗口中预览，窗口内按 `q` 结束视频检测。
+
+```powershell
+# 图片
+python -m pedestrian_detector detect --input "archive/Test/JPEGImages/image (1).jpg"
+
+# 视频
+python -m pedestrian_detector detect --input input.mp4 --output outputs/result.mp4
+
+# 摄像头（通常设备编号为 0）
+python -m pedestrian_detector detect --camera 0 --show --output outputs/camera.mp4
+```
+
+未指定 `--output` 时，图片或视频结果写入 `outputs` 文件夹。检测默认使用 `--threshold 1.25`，以减少低分误报；调低到 `0.5` 或 `0` 可提高召回率，调高则只保留更有把握的框。默认金字塔步长 `--scale 1.1` 兼顾速度和尺度覆盖；值调得更接近 1 会搜索更多尺寸并降低检测速度。大图片和视频帧会先等比例缩放至最长边不超过 `--max-dimension 960`，再将框映射回原图；调大此参数可保留远处小行人细节，但会降低处理速度。摄像头示例会持续录制至按 `q` 结束。
+
+## 训练与评估方法
+
+每个人物标注框裁剪为 64 × 128 检测窗口并提取 3,780 维 HOG 描述子。模型使用 `sklearn.svm.LinearSVC` 学习正样本与背景窗口的线性分类边界，然后将权重接入 OpenCV `HOGDescriptor`，以多尺度滑动窗口在整张图片中搜索；检测窗口按分类分数排序，再通过 IoU 非极大值抑制删除重复框。训练集同时采样未覆盖行人标注的随机背景框，并可从错误检测中收集困难负样本继续训练。
+
+评估逐图片将检测框和人物标注按 IoU ≥ 0.5 进行一对一匹配，输出 AP@0.5、精确率、召回率和 F1。`evaluate` 默认将检测阈值设为 -1，以便计算 AP 曲线，并使用 `--scale 1.25` 与 800 像素长边上限加快完整切分评估；结果会报告此次检测的尺度和分数门槛。模型没有预设精度：完成本机训练后运行 `evaluate`，实际输出的指标才是该模型的测量结果。
+
+## 传统机器学习的整图目标检测
+
+`region_detector.py` 对整图生成不同大小和宽高比的区域候选，用 HOG、LBP、HSV 颜色直方图的 SVM 判断候选框，用 Ridge 回归修正中心点和宽高，最后用 NMS 输出多个 `(x1, y1, x2, y2)` 行人框。正样本只取 XML `person`，将雕像、玩偶等 `person-like` 标签排除：
+
+```powershell
+python region_detector.py train
+python region_detector.py detect --input "archive/Test/JPEGImages/image (1).jpg" --threshold 1.5
+python region_detector.py detect --input input.mp4 --output outputs/input_region.mp4 --threshold 1.5
+python region_detector.py evaluate --split val --threshold 1.5 --output reports/region_val_metrics.json
+```
+
+完整验证结果保存在 `reports/region_val_metrics.json`，独立测试结果保存在 `reports/region_test_metrics.json`。提高 `--threshold` 可以减少误检，降低它可以提高召回率。传统区域候选方法的定位精度通常低于端到端深度检测器。
 
 ## 项目结构
 
 ```text
-计算机视觉课程设计/
-├── archive/                    # VOC 数据集：Train、Val、Test
-│   ├── Train/Annotations/
-│   ├── Train/JPEGImages/
-│   ├── Val/Annotations/
-│   ├── Val/JPEGImages/
-│   ├── Test/Annotations/
-│   └── Test/JPEGImages/
-├── src/
-│   ├── prepare_samples.py       # 从标注裁剪并保存训练样本
-│   ├── inspect_samples.py       # 查看样本、生成预览图
-│   ├── extract_hog.py           # 提取并保存 HOG 特征
-│   ├── count_negative_groups.py # 按来源统计正负样本
-│   └── train_svm.py             # 搜索参数、评估并保存 SVM
-├── data/
-│   ├── samples/                 # 按 train、val、test 和正负类存储裁剪图片
-│   ├── features/                # train.npz、val.npz、test.npz
-│   ├── errors/                  # 测试误检和漏检记录
-│   └── previews/                # 样本预览图
-└── models/
-    └── pedestrian_svm_baseline.joblib
+pedestrian_detector/   标注读取、HOG/SVM、评估和命令行工具
+region_detector.py     整图区域候选、特征分类、框回归和 NMS 检测器
+tests/                 自动化单元测试
+archive/               已提供的 Train / Val / Test 数据集
+models/                本地训练生成的模型
+outputs/               检测结果图片和视频
+requirements.txt       Python 依赖
 ```
 
-`archive/` 下数据集的目录名应为 `Train`、`Val`、`Test`，每个划分须包含 `Annotations/` 和 `JPEGImages/`。脚本中的路径均相对于项目根目录；请从项目根目录运行命令。
-
-## 环境
-
-建议使用 Python 3.10 或更新版本。在项目根目录运行：
+运行自动化检查：
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 ```
-
-## 运行流程
-
-### 1. 生成正负样本
-
-```powershell
-python src/prepare_samples.py
-```
-
-脚本读取 `archive/` 中的 VOC XML 标注和原图，将行人框裁剪为 `64 × 128` 正样本。负样本包括：
-
-- **普通背景**：从图像中随机采样，并排除与已标注目标框相交的窗口。
-- **`person-like`**：从标注为 `person-like` 的目标框裁剪，作为容易误判为行人的负样本；与真实行人框相交的样本会跳过。
-
-样本写入 `data/samples/{train,val,test}/{positive,negative}/`。重新运行该脚本时，它会先清理上述目录中以前生成的 JPG 文件，再生成样本。
-
-### 2. 检查样本（可选）
-
-```powershell
-python src/inspect_samples.py
-```
-
-脚本会打印样本数量和尺寸，在 `data/previews/` 保存每个划分的预览图，并尝试显示图窗。
-
-### 3. 提取 HOG 特征
-
-```powershell
-python src/extract_hog.py
-```
-
-使用灰度图和 OpenCV HOG 参数提取每张样本图片的 **3780 维**特征。三个 `.npz` 文件分别包含：
-
-- `X`：形状为 `(样本数, 3780)` 的 `float32` 特征矩阵。
-- `y`：分类标签，行人为 `1`，普通背景和 `person-like` 非行人为 `-1`。
-- `paths`：每条特征对应的样本图片路径。当前训练程序从文件名读取负样本来源，以便按组评估。
-
-如果只改变特征提取代码而没有重新运行样本生成步骤，请确保 `data/samples/` 已存在且内容完整。
-
-### 4. 统计负样本来源（可选）
-
-```powershell
-python src/count_negative_groups.py
-```
-
-根据特征文件中对应的样本路径分别统计行人、普通背景、`person-like` 以及负样本总数，并检查样本来源与标签是否匹配。
-
-### 5. 训练并评估 SVM
-
-```powershell
-python src/train_svm.py
-```
-
-训练程序使用 `LinearSVC`，搜索 `C ∈ {0.001, 0.01, 0.1, 1.0, 10.0}`，并用 `class_weight="balanced"` 平衡正负两个类别。它在验证集上按 F1 选择模型和决策阈值，最后使用保留的测试集评估，并将误检、漏检样本路径写入 `data/errors/`。模型、选定阈值和相关参数保存到 `models/pedestrian_svm_baseline.joblib`。
-
-## 当前样本统计
-
-以下是仓库现有 `data/samples/` 和 `data/features/` 的统计。重新生成样本后，数量可能变化。
-
-| 划分 | 行人正样本 | `person-like` 负样本 | 普通背景负样本 | 负样本总数 |
-|---|---:|---:|---:|---:|
-| 训练集 | 1,095 | 935 | 2,042 | 2,977 |
-| 验证集 | 201 | 123 | 383 | 506 |
-| 测试集 | 316 | 238 | 612 | 850 |
-
-**两种负样本会合并为同一个 SVM 负类，不会训练成两个分类类别。** 保留来源的目的是分别评估误报情况；不需要拆开 HOG 特征文件。
-
-## 视频流检测
-
-此项目中已有样本生成、HOG 特征提取和 SVM 训练脚本，但 `src/` 目前不包含实时视频流检测脚本。保存的 SVM 是后续图像或视频检测的分类器；实时检测还需要实现视频帧读取、滑动窗口或候选框生成、同一 HOG 参数提取、阈值判断和检测框合并，并使用 `models/pedestrian_svm_baseline.joblib` 中保存的阈值。实际视频上的误报与漏检情况应另行验证。
-
-## 注意事项
-
-- 保持 train、val、test 数据划分独立，不要用测试集选择参数或阈值。
-- HOG 特征和训练时的图像尺寸、灰度转换及预处理应与后续检测保持一致。
-- `archive/` 和处理后的 `data/` 已提交到仓库。原始数据压缩包 `archive.zip` 超过 GitHub 单文件大小限制，因此未提交；`models/` 中的训练模型可通过运行训练脚本重新生成。

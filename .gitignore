@@ -1,17 +1,24 @@
-# The packaged source archive exceeds GitHub's per-file upload limit.
-/archive.zip
-
-# Trained model (regenerable from the committed features)
-/models/*.joblib
-
-# Python cache and virtual environments
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.mypy_cache/
+models/*.joblib
+outputs/*
+!outputs/.gitkeep
 
-# Local editor configuration
+# Source archives, duplicate datasets, and pretrained deep learning weights
+/archive.zip
+/archive (1).zip
+/yolo_dataset/
+/models/yolo/
+*.pt
+
+# Local editor configuration and workspace runtime hooks
 .vscode/
-
-# Workspace runtime hooks, not project source
 .github/
+
+# Temporary smoke-test reports and course report templates
+/reports/*smoke*.json
+/*.docx
